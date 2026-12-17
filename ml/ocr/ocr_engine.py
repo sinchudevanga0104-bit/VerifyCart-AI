@@ -33,12 +33,14 @@ class OrderOcrOutput:
 def get_ocr_engine() -> Any:
     """Lazily initialize and cache the PaddleOCR model pipeline."""
     os.environ.setdefault("PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK", "True")
+    os.environ.setdefault("FLAGS_use_mkldnn", "0")
     from paddleocr import PaddleOCR
 
     return PaddleOCR(
         use_doc_orientation_classify=False,
         use_doc_unwarping=False,
         use_textline_orientation=False,
+        enable_mkldnn=False,
         lang="en",
     )
 
