@@ -1,0 +1,35 @@
+# Render Infrastructure Blueprint for VerifyCart AI Backend + Managed PostgreSQL
+# NOTE: PyTorch + OpenCLIP + PaddleOCR + YOLO require at least ~2-4 GB RAM in production.
+# Check hosting memory limits before selecting starter/hobby tiers.
+
+databases:
+  - name: verifycart-postgres
+    plan: free
+    databaseName: verifycart_db
+    user: verifycart
+
+services:
+  - type: web
+    name: verifycart-ai-backend
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    plan: standard
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: CORS_ORIGINS
+        value: '["https://verifycart-ai.vercel.app","http://localhost:5173"]'
+      - key: DATABASE_URL
+        fromDatabase:
+          name: verifycart-postgres
+          property: connectionString
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash

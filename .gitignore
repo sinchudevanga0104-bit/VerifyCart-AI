@@ -1,0 +1,72 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Python Virtual Environments & Cache
+.venv/
+venv/
+ENV/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# Frontend / Node
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+npm-debug.log*
+
+# Datasets & Private Customer Uploads (never commit raw data or evidence)
+datasets/raw/*
+!datasets/raw/.gitkeep
+datasets/processed/*
+!datasets/processed/.gitkeep
+datasets/annotations/*
+!datasets/annotations/.gitkeep
+uploads/
+customer_data/
+evidence/
+*.csv
+*.tsv
+*.parquet
+*.zip
+*.tar.gz
+*.mp4
+*.mov
+*.avi
+*.mkv
+
+# Model Checkpoints & Experiment Artifacts
+models/*
+!models/.gitkeep
+*.pt
+*.pth
+*.onnx
+*.bin
+*.safetensors
+*.pkl
+*.joblib
+mlruns/
+mlartifacts/
+
+# Jupyter & Local Logs
+.ipynb_checkpoints/
+*.log
+
+# macOS & Editors
+.DS_Store
+.AppleDouble
+.LSOverride
+.vscode/
+.idea/
