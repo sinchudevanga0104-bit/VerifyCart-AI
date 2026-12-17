@@ -14,9 +14,11 @@ class Base(DeclarativeBase):
 
 settings = get_settings()
 
-_connect_args = (
+_connect_args: dict[str, object] = (
     {"connect_timeout": 2}
     if settings.database_url.startswith("postgresql")
+    else {"check_same_thread": False}
+    if settings.database_url.startswith("sqlite")
     else {}
 )
 

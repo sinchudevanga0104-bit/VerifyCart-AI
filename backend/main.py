@@ -1,8 +1,10 @@
 """FastAPI application entrypoint for VerifyCart AI."""
 
 from contextlib import asynccontextmanager
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from sqlalchemy.exc import OperationalError
 
 from backend.config import get_settings
 from backend.database import init_db
@@ -56,6 +58,23 @@ _ROUTERS = [
 for _router in _ROUTERS:
     app.include_router(_router, prefix=settings.api_prefix)
     app.include_router(_router, include_in_schema=False)
+
+
+@app.exception_handler(OperationalError)
+async def handle_database_unavailable(
+    _request: Request, _exc: OperationalError
+) -> JSONResponse:
+    """Return an explicit 503 JSON error instead of HTTP 500 when PostgreSQL is offline."""
+    return JSONResponse(
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        content={
+            "detail": (
+                "Database unavailable: PostgreSQL is not running or unreachable. "
+                "Start PostgreSQL (e.g. brew services start postgresql@16 or "
+                "docker compose up -d postgres) and try again."
+            )
+        },
+    )
 
 
 @app.get("/", tags=["Root"])

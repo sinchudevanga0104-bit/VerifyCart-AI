@@ -1,7 +1,9 @@
 """Backend health-check and CORS tests for Module 1."""
 
 from fastapi.testclient import TestClient
+from sqlalchemy.exc import OperationalError
 
+from backend.database import get_db
 from backend.main import app
 
 client = TestClient(app)
@@ -45,3 +47,27 @@ def test_cors_allows_local_frontend_origin() -> None:
     )
     assert response.status_code == 200
     assert response.headers.get("access-control-allow-origin") == "http://localhost:5173"
+
+
+def test_database_operational_error_returns_503_instead_of_500() -> None:
+    class _BrokenSession:
+        def scalar(self, *_args, **_kwargs):
+            raise OperationalError("SELECT 1", {}, Exception("Connection refused"))
+
+    def _override_broken_db():
+        yield _BrokenSession()
+
+    app.dependency_overrides[get_db] = _override_broken_db
+    try:
+        resp = client.post(
+            "/api/register",
+            json={
+                "full_name": "Test User",
+                "email": "offline_db@example.com",
+                "password": "StrongPassword1",
+            },
+        )
+        assert resp.status_code == 503
+        assert "Database unavailable" in resp.json()["detail"]
+    finally:
+        app.dependency_overrides.clear()

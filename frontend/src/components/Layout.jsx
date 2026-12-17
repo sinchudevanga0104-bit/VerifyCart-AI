@@ -27,17 +27,25 @@ const NAV_ITEMS = [
 ];
 
 export default function Layout() {
-  const { healthStatus, auth, logout } = useVerification();
+  const { health, healthStatus, auth, logout } = useVerification();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  const dbConnected = health?.database?.status === "connected";
+  const badgeKey =
+    healthStatus === "connected" && !dbConnected ? "degraded" : healthStatus;
   const badge = {
     checking: {
       label: "Checking API",
       classes: "border-amber-500/40 bg-amber-500/10 text-amber-300",
       dot: "bg-amber-400 animate-pulse",
     },
+    degraded: {
+      label: "API Up · DB Offline",
+      classes: "border-amber-500/40 bg-amber-500/10 text-amber-300",
+      dot: "bg-amber-400",
+    },
     connected: {
-      label: "API Connected",
+      label: "API + DB Ready",
       classes: "border-emerald-500/40 bg-emerald-500/10 text-emerald-300",
       dot: "bg-emerald-400",
     },
@@ -46,7 +54,7 @@ export default function Layout() {
       classes: "border-rose-500/40 bg-rose-500/10 text-rose-300",
       dot: "bg-rose-400",
     },
-  }[healthStatus];
+  }[badgeKey];
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 print:bg-white print:text-slate-900">
@@ -62,7 +70,7 @@ export default function Layout() {
                   VerifyCart AI
                 </span>
                 <span className="block text-[11px] text-slate-400">
-                  Module 2 UI
+                  Delivery Verification
                 </span>
               </div>
             </Link>
